@@ -251,3 +251,15 @@ dd{margin:0;font-weight:500}
 .sp-fp em{text-transform:none;font-size:20px}
 .sp small{display:block;color:var(--muted);font-size:13px;line-height:1.4}
 .sp-code{margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--bg-alt);font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+
+/* YouTube / mp4 background: covers the top section, fades in once playing */
+.hero-photo{overflow:hidden;container-type:size}
+.hero-photo video{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}
+.yt-bg{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);
+  transform:translate(-50%,-50%) scale(1.15);border:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.yt-bg.on,.hero-photo video.on{opacity:1}
+.vid-btn{left:auto;right:clamp(16px,4vw,48px);top:auto;bottom:clamp(88px,10vw,120px);display:inline-flex;align-items:center;gap:8px;
+  color:var(--hero-ink);border-color:color-mix(in srgb,var(--hero-ink) 45%,transparent);background:color-mix(in srgb,var(--wine) 45%,transparent);border-radius:var(--pill)}
+.vid-btn[hidden]{display:none}
+.vid-btn[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media (max-width:860px){.vid-btn{bottom:auto;top:16px}}

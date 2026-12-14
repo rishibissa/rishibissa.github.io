@@ -32,22 +32,50 @@
   ['tagline','based','heroCta'].forEach(id => $(id).classList.add('fade-in'));
 
   $('heroPhoto').innerHTML = img(S.heroPhoto, name);
-  // Optional background montage video (muted, loops, plays inline on phones)
+  // Optional background video: a YouTube link or an .mp4 file. Starts muted
+  // (browsers only allow silent autoplay); the Sound button turns audio on.
   if (S.heroVideo) {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const v = document.createElement('video');
-    Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: !calm, preload: 'metadata' });
-    v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    if (S.heroPhoto) v.poster = S.heroPhoto;
-    v.src = S.heroVideo;
-    v.onerror = () => v.remove();
-    $('heroPhoto').prepend(v);
-    const ph = $('heroPhoto').querySelector('img,.ph'); if (ph) ph.style.display = 'none';
-    v.addEventListener('error', () => { if (ph) ph.style.display = ''; });
-    const b = document.createElement('button');
-    b.className = 'vid-btn'; b.textContent = calm ? 'Play video' : 'Pause video';
-    b.onclick = () => { if (v.paused) { v.play().catch(() => {}); b.textContent = 'Pause video'; } else { v.pause(); b.textContent = 'Play video'; } };
-    document.querySelector('.hero').appendChild(b);
+    const hero = document.querySelector('.hero');
+    const yt = (String(S.heroVideo).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+    const btn = document.createElement('button');
+    btn.className = 'vid-btn'; btn.hidden = true;
+    btn.setAttribute('aria-pressed', 'false');
+    const label = on => { btn.innerHTML = on ? '<span aria-hidden="true">♪</span> Sound on' : '<span aria-hidden="true">♪</span> Sound off'; btn.setAttribute('aria-pressed', on); };
+    label(false);
+    hero.appendChild(btn);
+    let soundOn = false;
+    if (yt) {
+      const f = document.createElement('iframe');
+      f.className = 'yt-bg'; f.title = 'Background video'; f.tabIndex = -1;
+      f.allow = 'autoplay; encrypted-media';
+      f.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=${calm ? 0 : 1}&mute=1&loop=1&playlist=${yt}&controls=0&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      const cmd = (func, args = []) => f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+      f.onload = () => f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+      let shown = false;
+      window.addEventListener('message', e => {
+        let host = ''; try { host = new URL(e.origin).hostname; } catch {}
+        if (shown || !/youtube(-nocookie)?\.com$/.test(host)) return;
+        shown = true;   // the player answered, so it really loads here: fade it in
+        setTimeout(() => { f.classList.add('on'); btn.hidden = false; }, 900);
+      });
+      $('heroPhoto').appendChild(f);
+      btn.onclick = () => {
+        soundOn = !soundOn;
+        if (soundOn) { cmd('unMute'); cmd('setVolume', [100]); cmd('playVideo'); } else cmd('mute');
+        label(soundOn);
+      };
+    } else {
+      const v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: !calm, preload: 'metadata' });
+      v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
+      if (S.heroPhoto) v.poster = S.heroPhoto;
+      v.src = S.heroVideo;
+      v.addEventListener('playing', () => { v.classList.add('on'); btn.hidden = false; }, { once: true });
+      v.onerror = () => v.remove();
+      $('heroPhoto').appendChild(v);
+      btn.onclick = () => { soundOn = !soundOn; v.muted = !soundOn; if (soundOn) v.play().catch(() => {}); label(soundOn); };
+    }
   }
   $('heroCta').innerHTML =
     (S.showreel ? `<a class="btn primary" href="${esc(S.showreel)}" target="_blank" rel="noopener">▶ Watch showreel</a>` : `<a class="btn primary" href="#videos">▶ Watch my work</a>`) +

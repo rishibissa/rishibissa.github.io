@@ -49,6 +49,10 @@ Upload the video to YouTube (Unlisted is fine), copy its link, and paste it insi
 
 ## Adding the background video (montage at the top)
 
+**Easiest:** paste a YouTube link: `heroVideo: "https://youtu.be/your-video",`. It starts silently as soon as the site opens (browsers don't allow sound to play automatically) and loops. Visitors can turn sound on with the **Sound** button. Upload the video to YouTube as Unlisted if you don't want it to appear on your channel.
+
+**Sharpest and fastest:** use your own MP4 file instead, following these steps:
+
 1. Cut a 15 to 30 second montage of your best scenes. It plays silently on a loop, so pick strong faces and moments, not dialogue.
 2. Export it as **MP4**, 1280 or 1920 pixels wide, and keep it under about 8 MB so it starts quickly on phones. The free site handbrake.fr or your phone's video editor can do this.
 3. Name it `intro.mp4` and put it in the **videos** folder.

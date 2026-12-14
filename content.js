@@ -24,7 +24,7 @@ window.SITE = {
   basedIn: "Mumbai, India",
   tagline: "Actor for film and screen. Emcee for stages across India.",
   heroPhoto: "photos/hero.jpg",           // your best headshot, tall (portrait) works best
-  heroVideo: "",                          // optional background montage, e.g. "videos/intro.mp4" (see HOW-TO-UPDATE)
+  heroVideo: "https://youtu.be/lTwOy4kRhvI",  // background video: a YouTube link or "videos/intro.mp4"
   showreel: "",                           // paste a YouTube link here, e.g. "https://www.youtube.com/watch?v=abc123"
   resumeFile: "",                         // optional: put resume.pdf in this folder and write "resume.pdf"
 

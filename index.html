@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actor and emcee portfolio</title>
+<meta name="claude:search" content="A one-page portfolio website for a professional actor and emcee, built for casting directors and event agencies. It shows a bio, physical profile, acting credits, training, a photo gallery with a lightbox, videos, hosting events by city and contact buttons. Black film-poster hero with cinema-red accents, a white body and a large headshot or background video, like a film actor's personal site.">
+<meta name="description" content="Actor and emcee portfolio: credits, training, showreel, photos and hosting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="notice" class="notice" hidden>Preview with sample text. Replace it in <b>content.js</b>.</div>
+
+<header class="nav">
+  <a href="#top" class="brand" id="brand">Portfolio</a>
+  <button class="menu" id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  <nav id="navLinks">
+    <a href="#about">About</a>
+    <a href="#work">Credits</a>
+    <a href="#gallery">Photos</a>
+    <a href="#videos">Videos</a>
+    <a href="#emcee">Emcee</a>
+    <a href="#contact" class="pill">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="hero-photo" id="heroPhoto"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="hero-text">
+      <p class="roles" id="roles">Actor · Emcee</p>
+      <h1 id="name" class="split">Your Name</h1>
+      <p class="tagline" id="tagline"></p>
+      <p class="based" id="based"></p>
+      <div class="cta" id="heroCta"></div>
+    </div>
+    <a href="#about" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+  </section>
+  <div class="ticker" aria-hidden="true"><div class="track" id="ticker"></div></div>
+
+  <section id="about" class="band light">
+    <div class="wrap two">
+      <div>
+        <h2>About <em>me</em></h2>
+        <div id="aboutText" class="prose"></div>
+        <h3>Talents and skills</h3>
+        <ul class="chips" id="talents"></ul>
+      </div>
+      <aside class="card">
+        <h3>Profile</h3>
+        <dl id="profile"></dl>
+        <h4>Languages</h4>
+        <ul class="chips small" id="languages"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="work" class="band light alt">
+    <div class="wrap">
+      <h2>Acting <em>credits</em></h2>
+      <div id="credits" class="credits"></div>
+      <h2 class="mt">The <em>training</em></h2>
+      <ol id="training" class="timeline"></ol>
+    </div>
+  </section>
+
+  <section id="gallery" class="band light">
+    <div class="wrap">
+      <div class="head-row">
+        <h2>In <em>frame</em></h2>
+        <p class="muted">Tap a photo to view it larger.</p>
+      </div>
+      <div id="photos" class="photos"></div>
+    </div>
+  </section>
+
+  <section id="videos" class="band light alt">
+    <div class="wrap">
+      <div class="head-row">
+        <h2>On <em>screen</em></h2>
+        <div class="tabs" id="videoTabs"></div>
+      </div>
+      <div id="videoGrid" class="videos"></div>
+    </div>
+  </section>
+
+  <section id="emcee" class="band dark">
+    <div class="wrap">
+      <h2>Emcee <em>&amp; host</em></h2>
+      <p class="lead" id="emceeIntro"></p>
+      <ul class="chips on-dark" id="eventTypes"></ul>
+      </div>
+    <div class="marquee" aria-hidden="true"><div class="track" id="cities"></div></div>
+    <div class="wrap">
+      <div id="events" class="events"></div>
+    </div>
+  </section>
+
+  <section id="contact" class="band light">
+    <div class="wrap two">
+      <div>
+        <h2>Let’s <em>work</em></h2>
+        <p class="lead">For casting, auditions and hosting enquiries, reach out directly.</p>
+        <div id="contactButtons" class="contact-buttons"></div>
+      </div>
+      <div class="card" id="contactCard"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p id="footName"></p>
+  <div id="social" class="social"></div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+  <button class="lb-nav prev" id="lbPrev" aria-label="Previous photo">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-nav next" id="lbNext" aria-label="Next photo">›</button>
+</div>
+
+<script src="content.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

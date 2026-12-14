@@ -71,16 +71,23 @@ Before the site goes public, set `showStylePicker: false` so visitors don't see 
 
 When you've replaced the sample text, change `showSampleNotice: true` to `showSampleNotice: false`.
 
-## Putting the website online (free)
+## Your live website
 
-The easiest option is **Netlify Drop**:
+Your site is live at **https://rishibissa.github.io**. It is hosted free on GitHub Pages, from your GitHub repository `rishibissa/rishibissa.github.io`.
 
-1. Go to app.netlify.com/drop and sign up for a free account.
-2. Drag this whole website folder onto the page.
-3. In a few seconds you get a link like `your-name.netlify.app`. That's your live website.
-4. To update later: open your site in Netlify, go to **Deploys**, and drag the folder in again.
+**The easy way to update it:** ask Claude in this project, for example "add this film to my credits and publish it". Claude edits the files and pushes them to GitHub. The live site refreshes within a minute or two.
 
-You can later connect your own domain (like `yourname.com`, around ₹800 to ₹1,500 a year) from Netlify's **Domain settings**.
+**Doing it yourself on GitHub:**
+
+1. Go to github.com/rishibissa/rishibissa.github.io and sign in.
+2. Click the file you want to change (usually `content.js`), then the pencil icon to edit.
+3. Make your change and click **Commit changes**.
+4. To add photos, open the `photos` folder, click **Add file > Upload files**, drag them in and click **Commit changes**.
+5. Wait a minute or two, then refresh your site.
+
+If the site doesn't change, open the **Actions** tab in the repository: a red cross means something went wrong, and Claude can fix it.
+
+You can later connect your own domain (like `rishibissa.com`, around ₹800 to ₹1,500 a year) under the repository's **Settings > Pages > Custom domain**.
 
 ## Getting help
 

@@ -25,6 +25,7 @@ window.SITE = {
   tagline: "Actor for film and screen. Emcee for stages across India.",
   heroPhoto: "photos/hero.jpg",           // your best headshot, tall (portrait) works best
   heroVideo: "https://youtu.be/lTwOy4kRhvI",  // background video: a YouTube link or "videos/intro.mp4"
+  videoFirst: false,                     // minimal layout: true = video in the first frame, false = headshot first, video next
   showreel: "",                           // paste a YouTube link here, e.g. "https://www.youtube.com/watch?v=abc123"
   resumeFile: "",                         // optional: put resume.pdf in this folder and write "resume.pdf"
 
@@ -32,13 +33,15 @@ window.SITE = {
   showSampleNotice: true,
 
   /* ---------- LOOK ----------
-     colours: "luxe", "ivory" (light), "noir", "teal", "marigold", "plum", "cobalt" or "wine"
-     fonts:   "luxe", "didone", "poster", "editorial", "bold", "wide" or "classic"
+     layout:  "studio" (minimal, framed slideshow) or "cinema" (full-screen)
+     Minimal colours: "studio", "graphite", "espresso" (dark) or "ivorytan", "gallery", "stone" (light)
+     Minimal fonts:   "studio", "josefin", "tenor", "garamond" or "italiana"
      Try them live with the Style button, then write your choice here.
      Set showStylePicker to false before the site goes public.
   */
-  colours: "luxe",
-  fonts: "luxe",
+  layout: "studio",       // "studio" (minimal, framed slideshow) or "cinema" (full-screen)
+  colours: "studio",
+  fonts: "studio",
   showStylePicker: false,
 
   /* ---------- ABOUT ME (each line in quotes is one paragraph) ---------- */
@@ -61,7 +64,7 @@ window.SITE = {
   languages: ["Hindi", "English", "Marwadi", "Marathi"],
 
   /* ---------- TALENTS & SKILLS ---------- */
-  talents: ["Singing", "Dance (basic)", "Kalarippayattu (beginner)", "Swimming", "Ukulele", "Mimicry", "Accents"],
+  talents: ["Singing", "Dance (basic)", "Kalarippayattu (beginner)", "Swimming", "Ukulele", "Mimicry", "Accents", "Driving", "Motorcycle riding"],
 
   /* ---------- ACTING CREDITS ----------
      type can be anything: "Feature film", "Web series", "Short film", "Theatre", "Ad"

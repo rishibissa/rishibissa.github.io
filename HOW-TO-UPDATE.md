@@ -62,11 +62,12 @@ Your `heroPhoto` is shown while the video loads and on phones in power-saving mo
 
 ## Changing colours and fonts
 
-Open the site and tap the **Style** button (bottom right). Try the colour schemes (including a light one) and font pairings in any combination. When you like one, write your pick in content.js, for example:
+Open the preview and tap the **Style** button (bottom right). Choose a layout (Minimal studio or Cinematic), then mix its colour schemes (dark and light) and fonts. When you like one, write your pick in content.js, for example:
 
 ```
-colours: "teal",
-fonts: "editorial",
+layout: "studio",
+colours: "ivorytan",
+fonts: "garamond",
 ```
 
 Before the site goes public, set `showStylePicker: false` so visitors don't see the button.

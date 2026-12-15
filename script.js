@@ -21,7 +21,7 @@
   $('roles').textContent = list(S.roles).join(' · ');
   $('tagline').textContent = S.tagline || '';
   $('based').textContent = S.basedIn ? `Based in ${S.basedIn}` : '';
-  $('footName').textContent = `© ${new Date().getFullYear()} ${name}`;
+  $('footName').textContent = `© ${new Date().getFullYear()} by ${name}`;
   $('notice').hidden = !S.showSampleNotice;
 
   // Giant name: animate letter by letter
@@ -195,7 +195,12 @@
     `<h3>Direct</h3>` + row('Email', C.email, C.email && 'mailto:' + C.email) + row('Phone', C.phone, C.phone && 'tel:' + digits(C.phone)) + row('WhatsApp', C.whatsapp) +
     (C.agentName || C.agentEmail || C.agentPhone ? `<h3>Representation</h3>` + row('Agency / manager', C.agentName) + row('Email', C.agentEmail, C.agentEmail && 'mailto:' + C.agentEmail) + row('Phone', C.agentPhone, C.agentPhone && 'tel:' + digits(C.agentPhone)) : '');
   const socials = [['Instagram', C.instagram], ['YouTube', C.youtube], ['IMDb', C.imdb]].filter(s => s[1]);
-  $('social').innerHTML = socials.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+  const ICONS = {
+    Instagram: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>',
+    YouTube: '<svg viewBox="0 0 24 24" width="28" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>',
+    IMDb: '<svg viewBox="0 0 48 24" width="48" height="24"><rect width="48" height="24" rx="3" fill="currentColor"/><text x="24" y="17" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="13" fill="var(--bg)">IMDb</text></svg>'
+  };
+  $('social').innerHTML = socials.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}">${ICONS[n] || n}</a>`).join('');
 
   // Section headings, scroll reveal
   document.querySelectorAll('section h2').forEach(h => h.classList.add('reveal'));
@@ -204,13 +209,84 @@
   }), { threshold: 0.12 }) : null;
   document.querySelectorAll('.reveal:not(.in)').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 
+  // Minimal layout: once the photo scrolls away, the menu turns into a solid bar
+  {
+    const hd = document.querySelector('header.nav');
+    const solid = () => {
+      const fr = document.querySelector('.frame');
+      hd.classList.toggle('solid', document.body.classList.contains('studio') && fr && fr.getBoundingClientRect().bottom < 90);
+    };
+    addEventListener('scroll', solid, { passive: true }); addEventListener('resize', solid); solid();
+  }
+
   // Mobile menu
   const nav = $('navLinks'), mb = $('menuBtn');
-  mb.onclick = () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); };
-  nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); mb.setAttribute('aria-expanded', false); } });
+  mb.onclick = () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.closest('.nav').classList.toggle('menu-open', o); };
+  nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); mb.setAttribute('aria-expanded', false); mb.closest('.nav').classList.remove('menu-open'); } });
+
+  // ---------- Framed slideshow (used by the minimal studio layout) ----------
+  {
+    const hero = document.querySelector('.hero');
+    const frame = document.createElement('div'); frame.className = 'frame';
+    const first = $('heroPhoto'); first.classList.add('slide', 'on');
+    frame.appendChild(first);
+    // the background video gets its own slide right after the headshot (unless videoFirst is true)
+    const vs = document.createElement('div'); vs.className = 'slide vslide'; vs.id = 'videoSlide';
+    frame.appendChild(vs);
+    const extra = list(S.photos).filter(p => p.file && p.file !== S.heroPhoto);
+    extra.forEach(p => { const d = document.createElement('div'); d.className = 'slide'; d.innerHTML = img(p.file, p.caption); frame.appendChild(d); });
+    const slides = () => [...frame.querySelectorAll('.slide')].filter(el => !el.classList.contains('vslide') || el.childElementCount);
+    const arrow = dir => `<svg viewBox="0 0 20 40" width="20" height="40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="${dir < 0 ? 'M18 2 2 20l16 18' : 'M2 2l16 18L2 38'}"/></svg>`;
+    let at = 0;
+    const go = i => {
+      const sl = slides(); const cur = sl.indexOf(frame.querySelector('.slide.on'));
+      sl.forEach(el => el.classList.remove('on'));
+      at = (i + sl.length) % sl.length; sl[at].classList.add('on');
+      const vb = hero.querySelector('.vid-btn');
+      if (vb) vb.style.visibility = sl[at].querySelector('.yt-bg, video') ? '' : 'hidden';
+    };
+    window.__goSlide = go;
+    if (slides().length > 1 || S.heroVideo) {
+      frame.insertAdjacentHTML('beforeend', `<button class="fr-nav prev" aria-label="Previous photo">${arrow(-1)}</button><button class="fr-nav next" aria-label="Next photo">${arrow(1)}</button>`);
+      frame.querySelector('.prev').onclick = () => go(at - 1);
+      frame.querySelector('.next').onclick = () => go(at + 1);
+      let fx = 0;
+      frame.addEventListener('touchstart', e => fx = e.touches[0].clientX, { passive: true });
+      frame.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - fx; if (Math.abs(dx) > 50) go(at + (dx < 0 ? 1 : -1)); });
+      // without a background video, the photos move on by themselves
+      if (!S.heroVideo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setInterval(() => { if (document.body.classList.contains('studio') && !frame.matches(':hover')) go(at + 1); }, 6000);
+      }
+    }
+    hero.prepend(frame);
+  }
+
+  // Buttons glow where the cursor is
+  document.addEventListener('pointermove', e => {
+    const b = e.target.closest && e.target.closest('.btn'); if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', `${e.clientX - r.left}px`); b.style.setProperty('--my', `${e.clientY - r.top}px`);
+  });
+
+  // Highlight the menu item for the section on screen
+  {
+    const links = [...document.querySelectorAll('#navLinks a[href^="#"]')];
+    const spy = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
+    }), { rootMargin: '-45% 0px -50% 0px' }) : null;
+    if (spy) links.forEach(a => { const t = document.querySelector(a.getAttribute('href')); if (t) spy.observe(t); });
+  }
 
   // ---------- Colour schemes and font pairings ----------
   const THEMES = {
+    // Minimal set (studio layout). page = colours for the whole page.
+    studio:    { min: true, label: 'Charcoal & tan',       mode: 'Dark',  page: ['#131313','#171717','#e6e6e6','#8e8e8e','#2a2a2a','#181818'], accent: '#b9a283', onAccent: '#131313' },
+    graphite:  { min: true, label: 'Graphite & silver',    mode: 'Dark',  page: ['#18191b','#1d1e21','#e8e9eb','#93969c','#2d2f33','#1e1f22'], accent: '#c4c7cc', onAccent: '#18191b' },
+    espresso:  { min: true, label: 'Espresso & champagne', mode: 'Dark',  page: ['#1a1613','#1f1a16','#efe8de','#a0958a','#342c25','#211b17'], accent: '#d6c3a1', onAccent: '#1a1613' },
+    ivorytan:  { min: true, label: 'Ivory & tan',          mode: 'Light', page: ['#f6f3ee','#efebe4','#1c1b19','#6f6a63','#dcd6cc','#fbf9f6'], accent: '#8f7552', onAccent: '#ffffff' },
+    gallery:   { min: true, label: 'Gallery white',        mode: 'Light', page: ['#ffffff','#f5f5f4','#111111','#6e6e6e','#e4e4e2','#ffffff'], accent: '#111111', onAccent: '#ffffff' },
+    stone:     { min: true, label: 'Stone & slate',        mode: 'Light', page: ['#ecebe6','#e4e3dd','#22252a','#676b70','#d3d2cb','#f4f3ef'], accent: '#4a5a70', onAccent: '#ffffff' },
     luxe:   { label: 'Teal & antique gold', lux: true, wine: '#0f2a2c', wine2: '#16393b', accent: '#c6a15b', soft: '#d9bf86', band: '#0f2a2c', bandText: '#efe9dd', bandInk: '#c6a15b', onAccent: '#0f2a2c', alt: '#f3f1ec', text: '#8a6a2a', heroInk: '#f3efe6' },
     ivory:  { label: 'Ivory, teal & gold (light)', lux: true, wine: '#f4f1ea', wine2: '#e9e4d8', accent: '#0f3b3d', soft: '#9a7531', band: '#0f3b3d', bandText: '#f4f1ea', bandInk: '#c6a15b', onAccent: '#f4f1ea', alt: '#efebe2', bg: '#fbfaf7', text: '#9a7531', heroInk: '#0f2a2c' },
     noir:   { label: 'Noir & cinema red', wine: '#0c0c0d', wine2: '#1b1b1d', accent: '#ff3d2e', soft: '#ff8a7c', band: '#e8291c', bandText: '#ffffff', bandInk: '#0c0c0d', onAccent: '#ffffff', alt: '#f1f1ef' },
@@ -221,6 +297,17 @@
     wine:   { label: 'Wine & blush',      wine: '#3d0f19', wine2: '#55162a', accent: '#e2473b', soft: '#ffb4a8', band: '#3d0f19', bandText: '#fbeff1', bandInk: '#ffb4a8', onAccent: '#ffffff', alt: '#f6f1f2' }
   };
   const FONTS = {
+    // Minimal set (studio layout)
+    studio:    { min: true, label: 'Thin sans',     note: 'Jost light, widely spaced', display: '"Jost"', w: 300, serif: '"Jost"', sans: '"Jost"', fs: .5, tt: 'uppercase', ls: '.14em', bw: 300,
+                 q: 'family=Jost:ital,wght@0,300;0,400;0,500;1,300' },
+    josefin:   { min: true, label: 'Art deco sans', note: 'Josefin Sans + Lato', display: '"Josefin Sans"', w: 300, serif: '"Josefin Sans"', sans: '"Lato"', fs: .5, tt: 'uppercase', ls: '.16em', bw: 400,
+                 q: 'family=Josefin+Sans:ital,wght@0,300;1,300&family=Lato:wght@300;400;700' },
+    tenor:     { min: true, label: 'Gallery sans',  note: 'Tenor Sans + Karla', display: '"Tenor Sans"', w: 400, serif: '"Tenor Sans"', sans: '"Karla"', fs: .48, tt: 'uppercase', ls: '.12em', bw: 400,
+                 q: 'family=Tenor+Sans&family=Karla:wght@300;400;500' },
+    garamond:  { min: true, label: 'Classic serif', note: 'Cormorant Garamond + Jost', display: '"Cormorant Garamond"', w: 500, serif: '"Cormorant Garamond"', sans: '"Jost"', fs: .58, tt: 'uppercase', ls: '.1em', bw: 300,
+                 q: 'family=Cormorant+Garamond:ital,wght@0,500;1,400&family=Jost:wght@300;400;500' },
+    italiana:  { min: true, label: 'Fashion serif', note: 'Italiana + Jost', display: '"Italiana"', w: 400, serif: '"Italiana"', sans: '"Jost"', fs: .58, tt: 'uppercase', ls: '.1em', bw: 300,
+                 q: 'family=Italiana&family=Jost:wght@300;400;500' },
     luxe:      { label: 'Luxe serif', note: 'Cormorant Garamond + Jost', display: '"Cormorant Garamond"', w: 500, serif: '"Cormorant Garamond"', sans: '"Jost"', fs: 1, tt: 'none', ls: '-.01em', bw: 300,
                  q: 'family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Jost:wght@300;400;500;600' },
     didone:    { label: 'Fashion serif', note: 'Playfair Display + Manrope', display: '"Playfair Display"', w: 400, serif: '"Playfair Display"', sans: '"Manrope"', fs: .72, tt: 'none', ls: '-.02em', bw: 400,
@@ -250,8 +337,9 @@
     c: (S.showStylePicker && store.get('look-c')) || S.colours || 'noir',
     f: (S.showStylePicker && store.get('look-f')) || S.fonts || 'poster'
   };
-  if (!THEMES[look.c]) look.c = 'luxe';
-  if (!FONTS[look.f]) look.f = 'luxe';
+  if (!THEMES[look.c]) look.c = 'studio';
+  if (!FONTS[look.f]) look.f = 'studio';
+  look.l = (S.showStylePicker && store.get('look-l')) || S.layout || 'studio';
   const applyLook = () => {
     const t = THEMES[look.c], f = FONTS[look.f];
     root.setProperty('--wine', t.wine); root.setProperty('--wine-2', t.wine2);
@@ -265,6 +353,34 @@
     root.setProperty('--pill', t.lux ? '2px' : '999px');
     root.setProperty('--rc', t.lux ? '2px' : '14px');
     root.setProperty('--grain', t.lux ? '0' : '.13');
+    // minimal themes set the whole page's colours
+    const P = t.page;
+    if (P) {
+      const [bg, alt, ink, muted, line, card] = P;
+      Object.entries({ '--bg': bg, '--bg-alt': alt, '--ink': ink, '--muted': muted, '--line': line, '--card': card,
+        '--wine': bg, '--wine-2': alt, '--hero-ink': ink, '--red-band': bg, '--band-text': ink, '--band-ink': t.accent,
+        '--accent-soft': t.accent, '--accent-text': t.accent }).forEach(([k, v]) => root.setProperty(k, v));
+      document.documentElement.style.colorScheme = t.mode === 'Light' ? 'light' : 'dark';
+    } else {
+      ['--ink', '--muted', '--line', '--card'].forEach(k => root.removeProperty(k));
+      document.documentElement.style.colorScheme = '';
+    }
+    document.body.classList.toggle('studio', look.l === 'studio');
+    // minimal layout: the name line and buttons sit on top of the photo
+    const ht = document.querySelector('.hero-text'), fr = document.querySelector('.frame');
+    if (ht && fr) (look.l === 'studio' ? fr : document.querySelector('.hero')).appendChild(ht);
+    // ...and so do the name and menu, centred at the top of the photo
+    const hd = document.querySelector('header.nav');
+    if (hd && fr) { if (look.l === 'studio') fr.prepend(hd); else document.body.insertBefore(hd, document.querySelector('main')); }
+    // where the background video sits: its own slide (studio) or behind the name (cinema)
+    const vid = document.querySelector('.yt-bg, .hero-photo video, .vslide video');
+    const vs = $('videoSlide');
+    if (vid && vs) {
+      const own = look.l === 'studio' && !S.videoFirst;
+      const target = own ? vs : $('heroPhoto');
+      if (vid.parentElement !== target) target.appendChild(vid);
+      if (window.__goSlide) window.__goSlide(0);
+    }
     loadFont(look.f);
     root.setProperty('--display', `${f.display},Impact,"Arial Narrow",sans-serif`);
     root.setProperty('--serif', `${f.serif},Georgia,serif`);
@@ -281,18 +397,26 @@
     panel.className = 'sp'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Choose colours and fonts');
     const draw = () => {
       panel.innerHTML = `
-        <h4>Colours</h4><div class="sp-row">${Object.entries(THEMES).map(([k, t]) =>
-          `<button class="sp-opt" data-c="${k}" aria-pressed="${look.c === k}"><span class="sp-sw"><i style="background:${t.wine}"></i><i style="background:${t.accent}"></i><i style="background:${t.band}"></i></span>${t.label}</button>`).join('')}</div>
-        <h4>Fonts</h4><div class="sp-row">${Object.entries(FONTS).map(([k, f]) =>
+        <h4>Layout</h4><div class="sp-row">${[['studio','Minimal studio','Framed slideshow, quiet and elegant'],['cinema','Cinematic','Full-screen photo or video behind your name']].map(([k, n, d]) =>
+          `<button class="sp-opt" data-l="${k}" aria-pressed="${look.l === k}"><span>${n}<small>${d}</small></span></button>`).join('')}</div>
+        <h4>Colours</h4><div class="sp-row">${Object.entries(THEMES).filter(([, t]) => !!t.min === (look.l === 'studio')).map(([k, t]) =>
+          `<button class="sp-opt" data-c="${k}" aria-pressed="${look.c === k}"><span class="sp-sw"><i style="background:${t.page ? t.page[0] : t.wine}"></i><i style="background:${t.page ? t.page[2] : t.band}"></i><i style="background:${t.accent}"></i></span><span>${t.label}${t.mode ? `<small>${t.mode}</small>` : ''}</span></button>`).join('')}</div>
+        <h4>Fonts</h4><div class="sp-row">${Object.entries(FONTS).filter(([, f]) => !!f.min === (look.l === 'studio')).map(([k, f]) =>
           `<button class="sp-opt" data-f="${k}" aria-pressed="${look.f === k}"><span class="sp-fp" style="font-family:${f.display.replace(/"/g, "'")};font-weight:${f.w};text-transform:${f.tt || 'uppercase'}">Aa <em style="font-family:${f.serif.replace(/"/g, "'")};font-style:italic;font-weight:400">a</em></span><span>${f.label}<small>${f.note}</small></span></button>`).join('')}</div>
         <h4>Your pick</h4>
         <small>Tell Claude, or write this in content.js:</small>
-        <div class="sp-code">colours: "${look.c}",<br>fonts: "${look.f}",</div>`;
+        <div class="sp-code">layout: "${look.l}",<br>colours: "${look.c}",<br>fonts: "${look.f}",</div>`;
     };
     panel.addEventListener('click', e => {
       const b = e.target.closest('.sp-opt'); if (!b) return;
       if (b.dataset.c) { look.c = b.dataset.c; store.set('look-c', look.c); }
       if (b.dataset.f) { look.f = b.dataset.f; store.set('look-f', look.f); }
+      if (b.dataset.l) {
+        look.l = b.dataset.l; store.set('look-l', look.l);
+        const st = look.l === 'studio';
+        if (!!THEMES[look.c].min !== st) { look.c = st ? 'studio' : 'luxe'; store.set('look-c', look.c); }
+        if (!!FONTS[look.f].min !== st) { look.f = st ? 'studio' : 'luxe'; store.set('look-f', look.f); }
+      }
       applyLook(); draw();
     });
     tog.onclick = () => {
